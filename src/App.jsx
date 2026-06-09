@@ -233,8 +233,9 @@ function App() {
             <p className="final-message">
               You are genuinely such a joyball that it&apos;s amusing
               {'\n'}Hope you had a great day and have a wonderful year ahead
-              {'\n'}Keep the same energy as always 🤙
-              {'\n'}and Happy Birthday once again to you.
+              {'\n'}Keep the same energy as always high🤙
+              {'\n'}
+              {'\n'}Happy Birthday sreejaaaaaa!
             </p>
             <p className="signature">
               Made with questionable programming skills and good intentions.
