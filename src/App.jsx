@@ -14,11 +14,8 @@ const sceneWindows = {
 }
 
 const backgroundMusicSrc = '/audio/background.mp3'
-const countdownSoundSrc = '/audio/countdown.mp3'
-const blowSoundSrc = '/audio/blow.mp3'
+const applauseSoundSrc = '/audio/applause.mp3'
 const backgroundMusicVolume = 0.25
-const backgroundMusicBlackoutVolume = 0.01
-const backgroundMusicReturnVolume = 0.18
 
 const createAudio = (src, { loop = false, volume = 1 } = {}) => {
   const audio = new Audio(src)
@@ -44,21 +41,17 @@ function App() {
   const [elapsed, setElapsed] = useState(0)
   const scene = useMemo(() => getScene(elapsed), [elapsed])
   const backgroundMusicRef = useRef(null)
-  const countdownSoundRef = useRef(null)
-  const blowSoundRef = useRef(null)
+  const applauseSoundRef = useRef(null)
   const startedAtRef = useRef(0)
   const fadeFrameRef = useRef(null)
   const previousSceneRef = useRef(null)
-  const previousCountdownRef = useRef(null)
 
   useEffect(() => {
     const backgroundMusic = createAudio(backgroundMusicSrc, { loop: true, volume: 0 })
-    const countdownSound = createAudio(countdownSoundSrc, { volume: 0.45 })
-    const blowSound = createAudio(blowSoundSrc, { volume: 0.4 })
+    const applauseSound = createAudio(applauseSoundSrc, { volume: 0.36 })
 
     backgroundMusicRef.current = backgroundMusic
-    countdownSoundRef.current = countdownSound
-    blowSoundRef.current = blowSound
+    applauseSoundRef.current = applauseSound
 
     return () => {
       if (fadeFrameRef.current !== null) {
@@ -66,7 +59,7 @@ function App() {
         fadeFrameRef.current = null
       }
 
-      ;[backgroundMusic, countdownSound, blowSound].forEach((audio) => {
+      ;[backgroundMusic, applauseSound].forEach((audio) => {
         audio.pause()
         audio.removeAttribute('src')
         audio.load()
@@ -125,31 +118,12 @@ function App() {
   useEffect(() => {
     if (!hasStarted) return
 
-    if (scene === 'scene6' && previousSceneRef.current !== 'scene6') {
-      playOneShot(blowSoundRef.current)
-      fadeBackgroundMusic(backgroundMusicBlackoutVolume, 850)
-    }
-
     if (scene === 'scene7' && previousSceneRef.current !== 'scene7') {
-      fadeBackgroundMusic(backgroundMusicReturnVolume, 1700)
+      playOneShot(applauseSoundRef.current)
     }
 
     previousSceneRef.current = scene
   }, [hasStarted, scene])
-
-  useEffect(() => {
-    if (!hasStarted || scene !== 'scene5') {
-      previousCountdownRef.current = null
-      return
-    }
-
-    const countdown = 3 - Math.floor(elapsed - sceneWindows.scene5[0])
-
-    if (countdown >= 1 && countdown <= 3 && countdown !== previousCountdownRef.current) {
-      previousCountdownRef.current = countdown
-      playOneShot(countdownSoundRef.current)
-    }
-  }, [elapsed, hasStarted, scene])
 
   const handleStart = () => {
     if (hasStarted) return
@@ -157,7 +131,6 @@ function App() {
     setHasStarted(true)
     setElapsed(0)
     previousSceneRef.current = 'scene1'
-    previousCountdownRef.current = null
     startedAtRef.current = Date.now()
 
     const backgroundMusic = backgroundMusicRef.current
